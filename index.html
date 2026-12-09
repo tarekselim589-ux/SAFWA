@@ -3808,11 +3808,33 @@ let STARTED=false, outArm=false;
 /* signed in last time and a copy of the account data is on this phone: show it now,
    read-only, until the live data arrives (startCloud switches over to it) */
 let WARM=false;
+/* Sign-in log, shared by the four apps (GYM shows it in Settings) */
+function authLog(m,x){
+  try{ const a=JSON.parse(localStorage.getItem("fbAuthLog")||"[]");
+    a.push(Object.assign({a:"SAFWA",t:Date.now(),m:m},x||{}));
+    localStorage.setItem("fbAuthLog",JSON.stringify(a.slice(-20))); }catch(e){}
+}
+let authSeen=false, outHand=false;
+const WAS_IN=(()=>{ try{ return localStorage.getItem("safwa_in")==="1"; }catch(e){ return false; } })();
+/* Coming back after the phone closed the app: the same screen as before,
+   if it was left less than 3 hours ago (forms being filled are not kept) */
+const VBACK=["meas","race","tools","settings","picks","cplan","plan","meets","board","goals","relay","conv","swimmer"];
+function viewSave(){ try{ localStorage.setItem("safwa_view",JSON.stringify({v:state.view,s:state.sel,t:Date.now()})); }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") viewSave(); });
+addEventListener("pagehide",viewSave);
+let viewDone=false;
+function viewBack(){
+  if(viewDone) return; viewDone=true;
+  try{ const v=JSON.parse(localStorage.getItem("safwa_view")||"null");
+    if(!v||Date.now()-(+v.t||0)>3*36e5||!VBACK.includes(v.v)) return;
+    if(v.v==="swimmer"){ if(!state.swimmers.some(s=>s.id===v.s)) return; state.sel=v.s; state.event=null; }
+    state.view=v.v; }catch(e){}
+}
 try{ if(localStorage.getItem("safwa_in")==="1"){ const c=JSON.parse(localStorage.getItem("safwa_cache")||"null");
   if(c&&Array.isArray(c.swimmers)){
     const L=k=>Array.isArray(c[k])?c[k].map(x=>({id:x.i,...x.d})):[], m=c["settings/meet"];
     const t={swimmers:L("swimmers"),results:L("results"),goals:L("goals"),bench:L("bench"),meets:L("meets"),meas:L("meas"),meet:(m&&m.e)?m.d:null};
-    Object.assign(state,t); WARM=true; mode="warm"; $("#lg").hidden=true; render();
+    Object.assign(state,t); WARM=true; mode="warm"; $("#lg").hidden=true; viewBack(); render();
   } } }catch(e){}
 function showLogin(){ $("#lg").hidden=false; $("#lgLoad").hidden=true; $("#lgFields").hidden=false;
   if(!window.FB||!navigator.onLine){
@@ -3842,7 +3864,7 @@ function startCloud(){
   db.collection("meets").onSnapshot(s=>{state.meets=s.docs.map(x=>({id:x.id,...x.data()}));got("meets");softRender();},fail);
   db.collection("meas").onSnapshot(s=>{state.meas=s.docs.map(x=>({id:x.id,...x.data()}));got("meas");softRender();},fail);
   db.doc("settings/meet").onSnapshot(d=>{state.meet=d.exists?d.data():null;softRender();},fail);
-  render();
+  viewBack(); render();
   let done=false; try{done=localStorage.getItem("safwa_moved")==="1";}catch(e){}
   const n=LOCAL.swimmers.length+LOCAL.results.length+LOCAL.goals.length+LOCAL.meets.length+LOCAL.bench.length+LOCAL.meas.length;
   if(!done&&n) setTimeout(askMove,1500);
@@ -3863,14 +3885,18 @@ function askMove(){
   document.body.appendChild(ov);
 }
 window.addEventListener("fbauth",e=>{
+  if(!authSeen){ authSeen=true; const s=Math.round(performance.now()/1000); if(s>=4) authLog("took",{s:s,e:WARM?1:0}); }
   if(e.detail){ $("#lg").hidden=true; startCloud(); }
-  else { if(STARTED){location.reload();return;}
+  else { if(STARTED){ if(!outHand) authLog("gone"); location.reload();return;}
+    if(WAS_IN&&!outHand) authLog("start");
     /* not signed in after all: drop the saved copy and go back to this phone's own data */
     if(WARM){ WARM=false; mode="local"; loadLocal(); render(); }
     showLogin(); }
 });
-setTimeout(()=>{ if(!STARTED&&!window.FB) showLogin(); },8000);
+/* Firebase not loaded yet: the saved copy on screen stays; only without one is the sign-in shown */
+setTimeout(()=>{ if(!STARTED&&!window.FB){ authLog("nofb"); if(!WARM) showLogin(); } },8000);
 setTimeout(()=>{ if(!STARTED&&window.FB&&!("user" in window.FB)){
+  if(!$("#lg").hidden) authLog("slow");
   const l=$("#lgLoad"); l.textContent="الاتصال بطيء… ";
   const b=document.createElement("button"); b.type="button"; b.className="btn ghost"; b.style.marginTop="10px"; b.textContent="جرّب تاني";
   b.addEventListener("click",()=>location.reload()); l.appendChild(b);
@@ -3889,7 +3915,7 @@ $("#lgForm").addEventListener("submit",async e=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest("#outBtn"); if(!b) return;
   if(!outArm){outArm=true;b.textContent="متأكد؟ اضغط تاني";setTimeout(()=>{outArm=false;const x=$("#outBtn");if(x)x.textContent="تسجيل خروج";},3000);return;}
-  window.FB.signOut();
+  outHand=true; authLog("btn"); window.FB.signOut();
 });
 (async()=>{
   if(!window.claude?.use) return;
