@@ -3010,7 +3010,7 @@ function cpWeekView(day){
   <div class="row" style="margin-bottom:8px"><button class="btn" id="openPool">وضع الحمام</button><button class="btn ghost" data-cpa="0" data-cday="${S.n}">كارت الحصة (إنجليزي · عربي · ملاحظات)</button></div>
   <p class="note" style="margin-top:0">حصة ${S.n} من ${cp2().list.length} · ${esc(cpInfo(S))}</p>
   ${N&&N.goal?`<div class="warn tip">💡 <span>${esc(N.goal)}</span></div>`:""}
-  ${N&&N.dry?`<div class="warn tip">🏋️ <span>فتنس قبل السباحة: ${esc(N.dry.join(" · "))}</span></div>`:""}
+  ${N&&N.dry?`<div class="warn tip">🏋️ <span>${esc(N.dryT||"الفتنس قبل السباحة")}: ${esc(N.dry.join(" · "))}</span></div>`:""}
   <div class="panel">
     ${items.map((it,i)=>row(i+1,it.t,
       it.lines.join("<br>")+(it.specs||[]).map(x=>`<b style="color:var(--ink)">${esc(x.names)}</b><br>${x.lines.map(l=>"&nbsp;&nbsp;"+esc(l)).join("<br>")}`).join('<br><span style="display:inline-block;height:6px"></span>'),
@@ -3237,7 +3237,7 @@ const CP2_PROV={name:"البطولة",start:"2027-01-28",end:"2027-01-30",prov:t
 const CP2_AGE="15-16";
 const CP2_WD={6:"sat",1:"mon",2:"tue",4:"thu",5:"fri"};
 const CP2_EV=[[/hamza|حمز/,["100|fly","50|free","50|fly","100|free"]],[/mahada|مهاد/,["50|free","100|breast","200|medley"]],
-  [/lara|لارا/,["50|back","50|free","50|fly","100|free"]],[/yeh?ia|yah?ya|yahia|يحي/,["50|free","50|fly","100|free"]],
+  [/lara|لارا/,["50|free","50|fly","100|free"]],[/yeh?ia|yah?ya|yahia|يحي/,["50|free","50|fly","100|free"]],
   [/yo?ussef|yousef|يوسف/,["50|free","100|breast","50|breast"]]];
 const CP2_PH={I:["Re-entry + Test","رجوع وتيست"],A:["Build — Aerobic + Threshold","بناء — هوائي وعتبة"],B:["Build — Race Pace","بناء — سرعة السباق"],
   U:["Recovery Week + Retest","تخفيف وإعادة التيست"],S:["Sharpening","تحديد"],T1:["Taper 1","تيبر 1"],T2:["Taper 2","تيبر 2"],
@@ -3280,7 +3280,19 @@ const CP2_FIT={
   base:["إحماء 10د: جري خفيف ونط حبل وحركة مفاصل","كور 3 جولات: بلانك 30ث · هولو بودي 20ث · سوبرمان 12","قوة بوزن الجسم 3 جولات: سكوات 12 · لانجز 8 لكل رجل · ضغط 10 · سحب بالأستك 12","حماية الكتف: أستك دوران خارجي 15 · Y-T-W على الأرض 8 لكل حرف","مرونة 10د: كاحل وكتف وحوض"],
   power:["إحماء 10د وحركة مفاصل","قفز: قفز طويل 4×3 · سكوات قفز 3×6 — راحة كاملة بين الجولات","كرة طبية 2-3 كيلو: رمي فوق الراس 3×8 · رمي جانبي 3×6 لكل جنب","كور: بلانك جانبي 3×20ث لكل جنب · هولو روك 3×15","حماية الكتف بالأستك 2×15 · مرونة 10د"],
   t1:["إحماء 10د وحركة مفاصل","قفز خفيف 2×3 من غير تعب","كور خفيف: بلانك 2×20ث · هولو بودي 2×15ث","حماية الكتف بالأستك 2×12","مرونة وإطالة 15د"],
-  t2:["إحماء 10د وحركة مفاصل","من غير قفز ولا أوزان","كور خفيف: بلانك 2×20ث","حماية الكتف بالأستك 2×12","مرونة وإطالة 15د"]};
+  t2:["إحماء 10د وحركة مفاصل","من غير قفز ولا أوزان","كور خفيف: بلانك 2×20ث","حماية الكتف بالأستك 2×12","مرونة وإطالة 15د"],
+  /* نص ساعة قبل التمرين باقي الأيام: تجهيز ووقاية، مش تمرين قوة */
+  pre:["إحماء وحركة مفاصل 8د: نط حبل خفيف ولف الكتف والحوض","كور 10د: بلانك 3×30ث · هولو بودي 3×20ث · بلانك جانبي 2×20ث لكل جنب","حماية الكتف 7د: أستك دوران خارجي 2×15 · سحب الأستك للصدر 2×12","مرونة 5د: كتف وكاحل وصدر"],
+  preMon:["إحماء وحركة مفاصل 8د","كور 10د: بلانك 3×30ث · سوبرمان 3×12 · هولو بودي 3×20ث","حماية الكتف بالأستك 7د","مرونة 5د — من غير أي شغل تقيل على الرجلين (النهاردة يوم رجل في المية)"],
+  preFri:["إحماء وحركة مفاصل 8د","قفز خفيف 3×3 (قفز طويل أو لفوق) وراحة كاملة — لتنشيط البدايات","كور 8د: بلانك 2×30ث · هولو بودي 2×20ث","حماية الكتف بالأستك 6د · مرونة 5د"],
+  preTaper:["15-20 دقيقة بس: حركة مفاصل ومرونة","تنشيط خفيف: سكوات بوزن الجسم 2×10 · أستك للكتف 2×12","من غير أي تعب"],
+  preRace:["حركة مفاصل ومرونة 10-15 دقيقة بس"]};
+function cp2Dry(ph,day,tp){
+  if(ph==="M"||ph==="P"||ph==="R") return {t:ph==="M"?"قبل الإحماء":"الفتنس قبل التمرين",l:CP2_FIT.preRace};   // قريب من البطولة: حركة ومرونة بس، حتى يوم التلات
+  if(day==="tue"&&tp&&tp.fit) return {t:"الفتنس — ساعة قبل السباحة",l:CP2_FIT[tp.fit]};
+  if(ph==="T1"||ph==="T2") return {t:"الفتنس — 15-20 دقيقة قبل التمرين",l:CP2_FIT.preTaper};
+  return {t:"الفتنس — نص ساعة قبل التمرين",l:day==="fri"?CP2_FIT.preFri:day==="mon"?CP2_FIT.preMon:CP2_FIT.pre};
+}
 /* بلوك: [إنجليزي، عربي، متر، سطور عربي، سطور إنجليزي، مناطق [هادي، هوائي، عتبة، سرعة]، تكنيك ورجل] */
 const cp2K=(en,ar,d,al,el,z,tc)=>({en,ar,d,al,el,z,tc:tc||0});
 const CP2_WU6=cp2K("WARM UP","تسخين",600,["400 حرة هادي","200 ظهر هادي"],["400 Free easy","200 Back easy"],[600,0,0,0]);
@@ -3300,8 +3312,10 @@ const CP2_T={
   tue:{sp:120,b:[CP2_WU3,
     cp2K("DRILLS","تمارين فنية",400,["4×40 سكالينج قدام الصدر · راحة 15ث","4×40 إيد واحدة حرة (طول يمين وطول شمال) · راحة 15ث","4×20 صدر: 2 رجل + سحبة · راحة 15ث"],["4×40 sculling in front of the chest · rest 15s","4×40 single-arm free (one length right, one left) · rest 15s","4×20 breast: 2 kicks + 1 pull · rest 15s"],[0,400,0,0],400),
     cp2K("MAIN SET — TECHNIQUE","السِت الأساسي — تكنيك",320,["8×40 نوعه بعدد ضربات أقل بضربة من المرجع · راحة 20ث"],["8×40 event stroke, one stroke fewer per length than the baseline · rest 20s"],[0,320,0,0]),
+    cp2K("KICK","رجل",200,["5×40 رجل بالبورد هادي · راحة 15ث"],["5×40 kick with board easy · rest 15s"],[0,200,0,0],200),
+    cp2K("AEROBIC","هوائي",600,["6×100 حرة ثابت، جهد 6 · راحة 20ث"],["6×100 Free steady, effort 6 · rest 20s"],[0,600,0,0]),
     cp2E(260,["3×20 تصاعدي · راحة 15ث","200 هادي"],["3×20 build · rest 15s","200 easy"])],
-   g:"ساعة فتنس قبل السباحة، وبعدها تكنيك خفيف. الهدف ضربة أطول بعدد ضربات أقل.",dr:["scull","one","br"],cu:["sc"],fit:"base"},
+   g:"ساعة فتنس قبل السباحة، وبعدها تكنيك ورجل وهوائي ثابت. الهدف ضربة أطول بعدد ضربات أقل.",dr:["scull","one","br","board"],cu:["sc","e6"],fit:"base"},
   thu:{sp:200,b:[cp2K("WARM UP","تسخين",600,["300 حرة هادي","4×40 (20 رجل + 20 سباحة) · راحة 15ث","4×20 تصاعدي لسرعة عالية · راحة 20ث","60 هادي"],["300 Free easy","4×40 (20 kick + 20 swim) · rest 15s","4×20 build to fast · rest 20s","60 easy"],[520,0,0,80],160),
     cp2K("MAIN SET — TEST","السِت الأساسي — تيست",800,["400 حرة تيست من الدفعة — مجهود كامل وثابت، اكتب الزمن","200 حرة هادي جدًا (حوالي 8 دقايق)","200 حرة تيست من الدفعة — مجهود كامل، اكتب الزمن","- سرعة العتبة لكل 100 = (زمن الـ400 − زمن الـ200) ÷ 2","- سجّل الزمنين في القياسات (حرة · حمام 20) والتطبيق هيحسب أزمنة كل سباح لوحده"],["400 Free test from a push — full, even effort, write the time","200 Free very easy (about 8 min)","200 Free test from a push — full effort, write the time","- Threshold pace per 100 = (400 time − 200 time) ÷ 2","- Log both times in measurements (free · 20 m pool) and the app works out every swimmer's times"],[200,0,400,200]),
     cp2K("KICK","رجل",320,["8×40 رجل بالبورد هادي · راحة 15ث"],["8×40 kick with board easy · rest 15s"],[320,0,0,0],320),
@@ -3338,8 +3352,10 @@ const CP2_T={
     cp2K("DRILLS","تمارين فنية",400,["4×40 إيد واحدة (حرة / ظهر) · راحة 15ث","4×40 سكالينج + سباحة · راحة 15ث","4×20 تمرين القبضة حرة · راحة 15ث"],["4×40 single arm (free / back) · rest 15s","4×40 sculling + swim · rest 15s","4×20 fist drill free · rest 15s"],[0,400,0,0],400),
     CP2_ST4,
     cp2K("MAIN SET — TECHNIQUE","السِت الأساسي — تكنيك",240,["6×40 نوعه بعدد ضربات أقل بضربة من المرجع · راحة 20ث"],["6×40 event stroke, one stroke fewer than the baseline · rest 20s"],[0,240,0,0]),
+    cp2K("KICK","رجل",400,["4×100 رجل بالزعانف ثابت · راحة 20ث"],["4×100 kick with fins steady · rest 20s"],[0,400,0,0],400),
+    cp2K("AEROBIC","هوائي",600,["3×200 حرة ثابت، جهد 6 · راحة 30ث"],["3×200 Free steady, effort 6 · rest 30s"],[0,600,0,0]),
     cp2E(140)],
-   g:"ساعة فتنس وبعدها بدايات ودورانات وتكنيك. في حمام 20م كل سباق فيه دورانات كتير — كل دوران سريع بيكسب وقت.",dr:["one","scull","fist","turn","sl","start"],cu:["nob","sc"],fit:"base"},
+   g:"ساعة فتنس وبعدها بدايات ودورانات وتكنيك، وفي الآخر رجل وهوائي ثابت. في حمام 20م كل سباق فيه دورانات كتير — كل دوران سريع بيكسب وقت.",dr:["one","scull","fist","turn","sl","start","fins"],cu:["nob","sc","e6"],fit:"base"},
   thu:{sp:200,b:[CP2_WU6B,
     cp2K("KICK","رجل",400,["4×100 رجل بالزعانف ثابت · راحة 20ث"],["4×100 kick with fins steady · rest 20s"],[0,400,0,0],400),
     cp2K("DRILLS","تمارين فنية",320,["8×40: 20 تمرين الاستلام + 20 حرة · راحة 15ث"],["8×40: 20 catch-up + 20 free · rest 15s"],[0,320,0,0],320),
@@ -3369,8 +3385,10 @@ const CP2_T={
     cp2K("DRILLS","تمارين فنية",400,["4×40 تمرين القبضة · راحة 15ث","4×40 إيد واحدة · راحة 15ث","4×20 فراشة: 3 رجل + سحبة / صدر: 2 رجل + سحبة · راحة 15ث"],["4×40 fist drill · rest 15s","4×40 single arm · rest 15s","4×20 fly: 3 kicks + 1 pull / breast: 2 kicks + 1 pull · rest 15s"],[0,400,0,0],400),
     CP2_ST4,
     cp2K("MAIN SET — BROKEN","السِت الأساسي — مقسّمة",240,["4×60 نوعه مقسّمة (20 + 20 + 20 بوقفة 5ث) على سرعة سباق الـ50 · راحة 45ث"],["4×60 event stroke broken (20 + 20 + 20, 5s stops) at 50 race pace · rest 45s"],[0,0,0,240]),
+    cp2K("KICK","رجل",400,["4×100 رجل بالزعانف ثابت · راحة 20ث"],["4×100 kick with fins steady · rest 20s"],[0,400,0,0],400),
+    cp2K("AEROBIC","هوائي",500,["5×100 حرة ثابت، جهد 6 · راحة 20ث"],["5×100 Free steady, effort 6 · rest 20s"],[0,500,0,0]),
     cp2E(140)],
-   g:"فتنس قوة انفجارية، وبعده بدايات ودورانات وسرعة سباق مقسّمة.",dr:["fist","one","fly","br","turn","start"],cu:["rp","nob"],fit:"power"},
+   g:"فتنس قوة انفجارية، وبعده بدايات ودورانات وسرعة سباق مقسّمة، وفي الآخر رجل وهوائي ثابت.",dr:["fist","one","fly","br","turn","start"],cu:["rp","nob"],fit:"power"},
   thu:{sp:200,b:[CP2_WU6B,
     cp2K("KICK","رجل",400,["4×100 رجل بالزعانف ثابت · راحة 20ث"],["4×100 kick with fins steady · rest 20s"],[0,400,0,0],400),
     cp2K("DRILLS","تمارين فنية",320,["8×40: 20 تمرين الاستلام + 20 حرة · راحة 15ث"],["8×40: 20 catch-up + 20 free · rest 15s"],[0,320,0,0],320),
@@ -3400,8 +3418,10 @@ const CP2_T={
     cp2K("DRILLS","تمارين فنية",320,["4×40 إيد واحدة · راحة 15ث","4×40 تمرين الاستلام · راحة 15ث"],["4×40 single arm · rest 15s","4×40 catch-up · rest 15s"],[0,320,0,0],320),
     CP2_ST4,
     cp2K("MAIN SET — SPEED","السِت الأساسي — سرعة",160,["4×40 نوعه سريع من بدايته · راحة 60ث"],["4×40 event stroke fast from their race start · rest 60s"],[0,0,0,160]),
+    cp2K("KICK","رجل",200,["5×40 رجل بالبورد ثابت · راحة 15ث"],["5×40 kick with board steady · rest 15s"],[0,200,0,0],200),
+    cp2K("AEROBIC","هوائي",400,["4×100 حرة ثابت، جهد 6 · راحة 20ث"],["4×100 Free steady, effort 6 · rest 20s"],[0,400,0,0]),
     cp2E(100)],
-   g:"فتنس قوة انفجارية (آخر مرة بالحجم دا)، وبعده بدايات ودورانات بالشكل الكامل.",dr:["one","cu","turn","sl","start"],cu:["nob","full"],fit:"power"},
+   g:"فتنس قوة انفجارية (آخر مرة بالحجم دا)، وبعده بدايات ودورانات بالشكل الكامل، وفي الآخر رجل وهوائي ثابت.",dr:["one","cu","turn","sl","start"],cu:["nob","full"],fit:"power"},
   thu:{sp:200,tt:true,b:[CP2_WU6B,
     cp2K("ACTIVATION","تنشيط",300,["4×40 نوعه تصاعدي · راحة 20ث","3×20 من المنصة سريع · راحة كاملة","80 هادي"],["4×40 event stroke build · rest 20s","3×20 fast from the blocks · full recovery","80 easy"],[80,160,0,60]),
     null,
@@ -3426,8 +3446,9 @@ const CP2_T={
   tue:{sp:120,b:[CP2_WU3,
     cp2K("DRILLS","تمارين فنية",240,["6×40 تمرين الاستلام + سباحة · راحة 15ث"],["6×40 catch-up + swim · rest 15s"],[0,240,0,0],240),
     cp2K("STARTS & TURNS","بدايات ودورانات",320,["6×20 بداية من المنصة + 15م · راحة كاملة","6×20 دوران سريع + خروج · راحة 20ث","80 هادي"],["6×20 dive start + 15 m · full recovery","6×20 fast turn + breakout · rest 20s","80 easy"],[80,0,0,240],120),
+    cp2K("AEROBIC","هوائي",400,["4×100 حرة ثابت، جهد 5-6 · راحة 20ث"],["4×100 Free steady, effort 5-6 · rest 20s"],[0,400,0,0]),
     cp2E(220)],
-   g:"فتنس خفيف (من غير تعب) وبعده بدايات ودورانات بس.",dr:["cu","turn","start"],cu:["full","nob"],fit:"t1"},
+   g:"فتنس خفيف (من غير تعب) وبعده بدايات ودورانات وهوائي سهل.",dr:["cu","turn","start"],cu:["full","nob"],fit:"t1"},
   thu:{sp:200,b:[cp2K("WARM UP","تسخين",400,["300 حرة هادي","100 رجل نوعه"],["300 Free easy","100 event-stroke kick"],[400,0,0,0],100),
     cp2K("ACTIVATION","تنشيط",300,["4×40 نوعه تصاعدي · راحة 20ث","4×20 انسياب + 6 رجل · راحة 20ث","60 هادي"],["4×40 event stroke build · rest 20s","4×20 streamline + 6 kicks · rest 20s","60 easy"],[60,240,0,0],80),
     cp2K("MAIN SET — RACE PACE","السِت الأساسي — سرعة السباق",520,["4×40 نوعه سرعة سباق الـ100 · راحة 45ث","200 هادي","4×40 حرة سرعة سباق الـ100 · راحة 45ث"],["4×40 event stroke at 100 race pace · rest 45s","200 easy","4×40 Free at 100 race pace · rest 45s"],[200,0,0,320]),
@@ -3447,8 +3468,9 @@ const CP2_T={
   tue:{sp:120,b:[CP2_WU3,
     cp2K("DRILLS","تمارين فنية",160,["4×40 تمرين الاستلام هادي · راحة 15ث"],["4×40 catch-up easy · rest 15s"],[0,160,0,0],160),
     cp2K("STARTS & TURNS","بدايات ودورانات",240,["4×20 بداية من المنصة + 15م · راحة كاملة","4×20 دوران سريع + خروج · راحة 20ث","80 هادي"],["4×20 dive start + 15 m · full recovery","4×20 fast turn + breakout · rest 20s","80 easy"],[80,0,0,160],80),
+    cp2K("AEROBIC","هوائي",200,["2×100 حرة ثابت سهل · راحة 20ث"],["2×100 Free steady and easy · rest 20s"],[0,200,0,0]),
     cp2E(180)],
-   g:"فتنس خفيف جدًا من غير قفز، وبعده بدايات ودورانات بس.",dr:["cu","turn","start"],cu:["full"],fit:"t2"},
+   g:"فتنس خفيف جدًا من غير قفز، وبعده بدايات ودورانات وهوائي سهل.",dr:["cu","turn","start"],cu:["full"],fit:"t2"},
   fri:{sp:120,b:[CP2_WU4,
     cp2K("ACTIVATION","تنشيط",200,["4×40 رجل نوعه سهل · راحة 15ث","2×20 تصاعدي · راحة 15ث"],["4×40 event-stroke kick easy · rest 15s","2×20 build · rest 15s"],[0,160,0,40],160),
     cp2K("MAIN SET — SPEED","السِت الأساسي — سرعة",200,["4×20 من المنصة سريع (مش أقصى) · راحة كاملة","120 هادي"],["4×20 fast from the blocks (not max) · full recovery","120 easy"],[120,0,0,80]),
@@ -3665,7 +3687,7 @@ function cp2Build(){
           const c=cp2Cue(Math.max(...T.map(t=>t.d))); al.push("- "+c[0]); el.push("- "+c[1]); });
         S.blocks=[["RACES","سباقات البطولة",0,al,el],["WARM UP","إحماء — حمام 50م",800,["300 حرة هادي","4×50 (25 رجل + 25 سباحة) نوعه · راحة 15ث","4×50 نوعه تصاعدي، آخر 15م بسرعة السباق · راحة 20ث","2×25 من المنصة: بداية وخروج و3 ضربات من غير نفس","50 هادي"],["300 Free easy","4×50 (25 kick + 25 swim) event stroke · rest 15s","4×50 event stroke build, last 15 m at race pace · rest 20s","2×25 from the blocks: start, breakout, 3 strokes no breath","50 easy"]]];
         S.tot=800; list.push(S);
-        notes.push({n:S.n,goal:`${m0.name||"البطولة"} — يوم ${k} من ${nd}. كل سباح عنده أهدافه تحت اسمه: المركز التالت هو الأساسي والأول هو الكبير.`,phase:"",works:[],tech:0,drills:[],cues:[],notes:[],tg:[],deck:CP2_MDECK});
+        notes.push({n:S.n,goal:`${m0.name||"البطولة"} — يوم ${k} من ${nd}. كل سباح عنده أهدافه تحت اسمه: المركز التالت هو الأساسي والأول هو الكبير.`,phase:"",works:[],tech:0,drills:[],cues:[],notes:[],tg:[],deck:CP2_MDECK,dry:CP2_FIT.preRace,dryT:"قبل الإحماء"});
         return; }
       const tp=cp2Tpl(r.ph,day); if(!tp) return;
       const blocks=tp.b.map(b=>b||cp2TTBlock(sw));
@@ -3689,7 +3711,7 @@ function cp2Build(){
         return T.length?[s.name,T.map(t=>`${t.ar}: ${t.t3!=null?"الثالث "+fmt(t.t3):""}${t.t3!=null&&t.t1!=null?" · ":""}${t.t1!=null?"الأول "+fmt(t.t1):""}`).join(" | ")]:null; }).filter(Boolean):[];
       notes.push({n:S.n,goal:tp.g,phase:CP2_PHTXT[r.ph],works,tech:blocks.reduce((a,b)=>a+b.tc,0),
         drills:tp.dr.map(k=>CP2_DR[k]).filter(Boolean),cues:tp.cu.map(k=>CP2_CU[k]).filter(Boolean),notes:tp.nt||[],tg,deck:CP2_DECK,
-        dry:tp.fit&&day==="tue"?CP2_FIT[tp.fit]:null});
+        ...(()=>{ const D=cp2Dry(r.ph,day,tp); return {dry:D.l,dryT:D.t}; })()});
     });
   }
   return {list,notes,mt,act};
@@ -3735,7 +3757,7 @@ function cplan2View(){
     • الحجم بيزيد بالتدريج (حوالي 10% من مرحلة للتانية)، وأغلبه هادي وهوائي، والعتبة حوالي 15%، والسرعة كل حصة بكمية قليلة.<br>
     • سرعة السباق بتكرارات قصيرة على زمن المركز التالت (فئة 15-16، حمام 50، متحوّل لحمام 20).<br>
     • التيبر: الحجم بينزل 40-60% والسرعة وعدد الحصص زي ما هم.<br>
-    • التلات: ساعة فتنس مناسبة لسن 15 (قوة بوزن الجسم، ثم قوة انفجارية، وبيخف في التيبر).<br>
+    • الفتنس: التلات ساعة قبل السباحة مناسبة لسن 15 (قوة بوزن الجسم، ثم قوة انفجارية، وبتخف في التيبر)، وباقي الأيام نص ساعة تجهيز ووقاية قبل التمرين.<br>
     • كل سِت فيه شغل وراحة: جنب ⏱ زمن كل تكرار لكل سباح. العتبة من التيست، وسرعة السباق من رقم المركز التالت. ووقت كل حصة مكتوب، وكلها في حدود ساعة ونص.</p></div>
   <h2>سرعة العتبة لكل سباح (من التيست)</h2>
   <div class="panel">${(()=>{ const L=sws.map(s=>{ const c=cp2Css(s); return c!=null?`<b style="color:var(--ink)">${esc(cp2Nm(s))}</b> <bdi>${cp2Clock(c)}</bdi> لكل 100`:null; }).filter(Boolean);
@@ -3808,7 +3830,7 @@ function cnotesSheet(S){
     ${N.works.length?sec("الحصة بتشتغل على",works):""}
     ${N.works.length?sec("الدرلز اللي فيها وبتعمل ايه",drills):""}
     ${cues?sec("التعليمات المكتوبة ومعناها",cues):""}
-    ${N.dry?sec("الفتنس — ساعة قبل السباحة",N.dry.map(d=>`<p class="cnitem"><b>${esc(d)}</b></p>`).join("")):""}
+    ${N.dry?sec(N.dryT||"الفتنس — ساعة قبل السباحة",N.dry.map(d=>`<p class="cnitem"><b>${esc(d)}</b></p>`).join("")):""}
     ${notes}
     ${tg}
     ${sec(N.works.length?"ثابت في كل حصة":"يوم السباق",N.deck.map(d=>`<p class="cnitem"><b>${esc(d)}</b></p>`).join(""))}
